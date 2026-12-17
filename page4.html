@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Wall</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+
+    <button type="button" class="toggle-btn" id="toggle-btn" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle navigation">&#9776;</button>
+
+    <aside class="sidebar is-closed" id="sidebar">
+      <nav class="nav-menu">
+        <ul>
+          <li><a href="index.html">Moments</a></li>
+          <li><a href="page2.html">Chapter I: My feelings</a></li>
+          <li><a href="page3.html">Chapter II: Why I fell</a></li>
+          <li><a href="page4.html" class="active">Chapter III: The Incident</a></li>
+          <li><a href="page5.html">Chapter IV: Resolution</a></li>
+          <li><a href="page6.html">Chapter V: What I'm Really Holding Onto</a></li>
+          <li><a href="page7.html">Chapter VI: Not Out of Convenience</a></li>
+          <li><a href="page8.html">Chapter VII: Ongoing...</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <section class="wall-section" id="the-incident">
+        <h2>Chapter III: The Incident</h2>
+        <div class="note-card">
+          <hr>
+          <p>It happened so suddenly, something I never saw coming. Her parents found out about us. Through every struggle we faced and every odd stacked against us, you realize nothing can really change things when it comes down to parents.</p>
+          <br>
+          <p>What else could I do? Loving her means wanting what is best for her, not making her life harder. So I accepted what happened, even though it meant sacrificing the daily closeness, the small updates, and the ordinary moments I had grown used to having with her.</p>
+          <br>
+          <p>Somehow, even through the ache, I deeply appreciate that kind of woman who chooses her family over what ifs. Knowing she is in the right hands brings a strange kind of peace, even if it still stings. I admit it hurts, and I won't pretend otherwise. Maybe this isn't an ending maybe it is the opportunity I needed.</p>
+          <br>
+          <p>A chance to focus on building myself first, growing stronger and steadier on my own, so that when the right time comes and our paths meet again, we can both stand as the best versions of ourselves. Until then, the care I have for her stays exactly where it has always been.</p>
+        </div>
+      </section>
+    </main>
+
+    <hr>
+
+    <div class="next">
+      <a href="page3.html">Chapter II</a>
+      <a href="page5.html">Chapter IV</a>
+    </div>
+
+    <style>
+      hr {
+        margin-top: -1rem;
+        margin-bottom: 1rem;
+      }
+      h2 {
+        margin-top: 2rem;
+        margin-bottom: 1.5rem;
+      }
+      .next {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      .next a {
+        padding: 0.5rem 0.75rem;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        border-radius: 8px;
+      }
+    </style>
+
+    <script src="script.js"></script>
+  </body>
+</html>

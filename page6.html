@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Wall</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+
+    <button type="button" class="toggle-btn" id="toggle-btn" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle navigation">&#9776;</button>
+
+    <aside class="sidebar is-closed" id="sidebar">
+      <nav class="nav-menu">
+        <ul>
+          <li><a href="index.html">Moments</a></li>
+          <li><a href="page2.html">Chapter I: My feelings</a></li>
+          <li><a href="page3.html">Chapter II: Why I fell</a></li>
+          <li><a href="page4.html">Chapter III: The Incident</a></li>
+          <li><a href="page5.html">Chapter IV: Resolution</a></li>
+          <li><a href="page6.html" class="active">Chapter V: What I'm Really Holding Onto</a></li>
+          <li><a href="page7.html">Chapter VI: Not Out of Convenience</a></li>
+          <li><a href="page8.html">Chapter VII: Ongoing...</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <section class="wall-section" id="what-im-really-holding-onto">
+        <h2>Chapter V: What I'm Really Holding Onto</h2>
+        <div class="note-card">
+          <hr>
+          <p>It has been a full month since everything happened, and if I am being completely honest with myself, I still haven't moved on. A month sounds like enough time for things to quiet down, yet the thoughts haven't faded, they have only turned inward.</p>
+          <br>
+          <p>Lately, I find myself sitting with a question I never expected to ask: what am I actually holding onto? Do I refuse to let go because of everything I already invested? The time, the patience, the effort, and the pieces of myself I gave along the way? Or am I scared to lose her simply because I truly love her? When you care deeply about someone, those two things start to blur together.</p>
+          <br>
+          <p>Part of me wonders if I am afraid of watching all that sincerity turn into nothing, while another part knows that even without counting any effort, losing her presence still hurts in a way that feels unmistakably real. Maybe it is both, I don't have a neat answer to separate them.</p>
+          <br>
+          <p>What I do know is that asking this question doesn't make what I feel any less genuine. It just means I am looking closely at my own heart instead of pretending I have everything figured out. One month later, the care is still there, the questions are still unanswered, and I am still taking things one day at a time.</p>
+        </div>
+      </section>
+    </main>
+
+    <hr>
+
+    <div class="next">
+      <a href="page5.html">Chapter IV</a>
+      <a href="page7.html">Chapter VI</a>
+    </div>
+
+    <style>
+      hr {
+        margin-top: -1rem;
+        margin-bottom: 1rem;
+      }
+      h2 {
+        margin-top: 2rem;
+        margin-bottom: 1.5rem;
+      }
+      .next {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      .next a {
+        padding: 0.5rem 0.75rem;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        border-radius: 8px;
+      }
+    </style>
+
+    <script src="script.js"></script>
+  </body>
+</html>

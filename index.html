@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Wall</title>
+    <link rel="stylesheet" href="styles.css">
+    <meta name="theme-color" content="#111111">
+    <style>
+      .caution-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        background: rgba(0, 0, 0, 0.86);
+        backdrop-filter: blur(6px);
+      }
+
+      .caution-overlay.is-open {
+        display: flex;
+      }
+
+      .caution-modal {
+        width: 100%;
+        max-width: 380px;
+        background: #111111;
+        border: 1px solid #2e2e2e;
+        border-left: 3px solid #6fa3ff;
+        border-radius: 16px;
+        padding: 1.35rem 1.25rem;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+        text-align: left;
+      }
+
+      .caution-modal-label {
+        display: inline-block;
+        margin-bottom: 0.6rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #6fa3ff;
+      }
+
+      .caution-modal-text {
+        margin: 0 0 1.2rem;
+        font-size: 0.94rem;
+        line-height: 1.6;
+        color: #eeeeee;
+      }
+
+      .caution-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.6rem;
+      }
+
+      .caution-btn {
+        padding: 0.55rem 1rem;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid #3a3a3a;
+        background: #1e1e1e;
+        color: #ffffff;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .caution-btn.is-primary {
+        background: #ffffff;
+        color: #0d0d0d;
+        border-color: #ffffff;
+      }
+    </style>
+  </head>
+  <body class="black-theme">
+
+    <button type="button" class="toggle-btn" id="toggle-btn" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle navigation">&#9776;</button>
+
+    <aside class="sidebar is-closed" id="sidebar">
+      <nav class="nav-menu">
+        <ul>
+          <li><a href="index.html" class="active">Moments</a></li>
+          <li><a href="page2.html">Chapter I: My feelings</a></li>
+          <li><a href="page3.html">Chapter II: Why I fell</a></li>
+          <li><a href="page4.html">Chapter III: The Incident</a></li>
+          <li><a href="page5.html">Chapter IV: Resolution</a></li>
+          <li><a href="page6.html">Chapter V: What I'm Really Holding Onto</a></li>
+          <li><a href="page7.html">Chapter VI: Not Out of Convenience</a></li>
+          <li><a href="page8.html">Chapter VII: Ongoing...</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="wall-header hero-gif-header hero-index">
+        <h1>Memory Wall</h1>
+        <p class="wall-subtitle">Moments, feelings, and the reason it all started.</p>
+      </header>
+      <hr>
+
+      <section class="wall-section" id="moments">
+        <h2>Moments</h2>
+        <div class="gallery-grid">
+
+          <figure class="moment-card"
+                  data-title="Chest"
+                  data-summary="The very first moment."
+                  data-story="This moment was the very first time my heart started to spark. We didn't do much then, but it's one of my most special moments with you, even though there wasn't an us yet.">
+            <img src="moment1.jpg" alt="Description of my first moment">
+            <figcaption>Chest</figcaption>
+          </figure>
+
+          <figure class="moment-card"
+                  data-title="Eyes"
+                  data-summary="Looking at feels so unreal."
+                  data-story="During our first date, looking at your eyes felt unreal. I couldn't look away, even behind the camera taking your photo, my eyes kept pulling back to you.">
+            <img src="moment2.jpg" alt="Description of my second moment">
+            <figcaption>Eyes</figcaption>
+          </figure>
+
+          <figure class="moment-card"
+                  data-title="Look"
+                  data-summary="Fall in love once again."
+                  data-story="It was just a coincidence that you looked at me in this moment, yet my heart kept pounding and I couldn't make it stop. Whenever you look at me, I just can't keep my heart from racing.">
+            <img src="moment3.jpg" alt="Description of my third moment">
+            <figcaption>Look</figcaption>
+          </figure>
+
+          <figure class="moment-card"
+                  data-title="Flower"
+                  data-summary="Flowery blush"
+                  data-story="Just a simple shot from your side profile, and it still feels so beautiful. Even the flower looked like it blushed when I placed it by your ear.">
+            <img src="moment4.jpg" alt="Description of my fourth moment">
+            <figcaption>Flower</figcaption>
+          </figure>
+
+          <figure class="moment-card"
+                  data-title="The One"
+                  data-summary="I still look at this picture every chance I had."
+                  data-story="Asking to take a photo with you felt almost unreal when it actually happened. It meant so much to me that you took the photo yourself, and I still cherish that moment to this day.">
+            <img src="moment5.jpg" alt="Description of my fifth moment">
+            <figcaption>The One</figcaption>
+          </figure>
+
+        </div>
+      </section>
+    </main>
+
+    <div class="secret-gate">
+      <p class="secret-hint">psst... definitely not a secret button.</p>
+      <a
+        href="secret.html"
+        id="obvious-secret-btn"
+        class="obvious-secret-btn"
+        data-reaction="in case you see this? but it's so obvious he put it here"
+        data-caution-message="This page contains word and letter you read here came direct to my heart. Before you proceed please read the Chapters first located on upper left"
+      >
+        Hidden! Do not click🔒
+      </a>
+    </div>
+
+    <div class="moment-viewer" id="moment-viewer" aria-hidden="true">
+      <div class="viewer-card">
+        <button type="button" class="viewer-close" id="viewer-close" aria-label="Close">&times;</button>
+
+        <div class="viewer-top">
+          <img id="viewer-img" src="ambot.jpg" alt="ambot">
+          <div class="viewer-side-box">
+            <h2 id="viewer-title"></h2>
+            <p id="viewer-summary"></p>
+          </div>
+        </div>
+
+        <div class="viewer-story-box">
+          <p id="viewer-story"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cautious Overlay (Step 1 before Memory Wall & Step 2 before secret.html) -->
+    <div class="caution-overlay" id="caution-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="caution-title">
+      <div class="caution-modal">
+        <span class="caution-modal-label" id="caution-title">Cautious</span>
+        <p class="caution-modal-text" id="caution-modal-text">
+          Everything you read here came direct to me. No jokes (I mean every word of this from start to finish.)
+        </p>
+        <div class="caution-modal-actions">
+          <button type="button" class="caution-btn" id="caution-cancel-btn" hidden>Stay here</button>
+          <button type="button" class="caution-btn is-primary" id="caution-confirm-btn">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

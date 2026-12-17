@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bow Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+      .bow-wrap {
+        padding: 1rem;
+        max-width: 460px;
+        margin: 0 auto;
+      }
+
+      .bow-card {
+        background: #0d0d0d;
+        border: 1px solid #242424;
+        border-radius: 16px;
+        padding: 1rem;
+      }
+
+      .bow-hud {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        font-size: 0.88rem;
+        color: #cccccc;
+      }
+
+      .bow-hud strong {
+        color: #ffffff;
+      }
+
+      .bow-canvas {
+        display: block;
+        width: 100%;
+        height: 540px;
+        background: #161616;
+        border: 1px solid #2a2a2a;
+        border-radius: 12px;
+        touch-action: none;
+        cursor: crosshair;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .bow-hint {
+        margin: 0.75rem 0 0;
+        text-align: center;
+        font-size: 0.88rem;
+        color: #b5b5b5;
+      }
+
+      .bow-back {
+        display: inline-block;
+        margin-top: 0.85rem;
+        font-size: 0.85rem;
+        color: #9a9a9a;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body class="black-theme">
+
+    <button type="button" class="toggle-btn" id="toggle-btn" aria-expanded="false" aria-controls="sidebar" aria-label="Toggle navigation">&#9776;</button>
+
+    <aside class="sidebar is-closed" id="sidebar">
+      <nav class="nav-menu">
+        <ul>
+          <li><a href="index.html">Moments</a></li>
+          <li><a href="page2.html">Chapter I: My feelings</a></li>
+          <li><a href="page3.html">Chapter II: Why I fell</a></li>
+          <li><a href="page4.html">Chapter III: The Incident</a></li>
+          <li><a href="page5.html">Chapter IV: Resolution</a></li>
+          <li><a href="page6.html">Chapter V: What I'm Really Holding Onto</a></li>
+          <li><a href="page7.html">Chapter VI: Not Out of Convenience</a></li>
+          <li><a href="page8.html">Chapter VII: Ongoing...</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <section class="wall-section hero-gif-header">
+        <h2>Bow Game</h2>
+      </section>
+
+      <div class="bow-wrap">
+        <div class="bow-card">
+          <div class="bow-hud">
+            <span>Hits: <strong id="bow-hits">0</strong></span>
+            <span>Shots: <strong id="bow-shots">0</strong></span>
+          </div>
+
+          <canvas id="bow-canvas" class="bow-canvas" width="420" height="640"></canvas>
+
+          <p class="bow-hint">Pull back &amp; aim up toward the target, then release to shoot.</p>
+          <a href="secret.html" class="bow-back">&lsaquo; Back to the corner.</a>
+        </div>
+      </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+      const canvas = document.getElementById("bow-canvas");
+      const hitsEl = document.getElementById("bow-hits");
+      const shotsEl = document.getElementById("bow-shots");
+
+      const BANNER_DURATION_MS = 3000;
+      const BANNER_FADE_MS = 500;
+
+      const bullseyeLines = [
+        "SHETMENGMENG",
+        "OVERCH",
+        "OAVERCH",
+        "TAWA TA",
+        "HOOO",
+        "HAHAHOOOHAHAHA",
+        "KASAG KATAWA",
+        "SAMOKA",
+        "GORSK",
+        "FORDAGORRKKSS",
+        "ALRIGHT ALRIGHT",
+        "OA RA KAYKA TEH",
+        "GE, DAWAT RA TIKA",
+        "MOVE AND GORSK",
+        "GAYS/GUYS"
+      ];
+
+      let lastLineIndex = -1;
+
+      function pickBullseyeLine() {
+        if (bullseyeLines.length === 1) return bullseyeLines[0];
+        let idx = Math.floor(Math.random() * bullseyeLines.length);
+        if (idx === lastLineIndex) {
+          idx = (idx + 1) % bullseyeLines.length;
+        }
+        lastLineIndex = idx;
+        return bullseyeLines[idx];
+      }
+
+      function wrapBannerText(context, text, maxWidth) {
+        const words = text.split(" ");
+        const lines = [];
+        let current = words[0] || "";
+
+        for (let i = 1; i < words.length; i += 1) {
+          const test = `${current} ${words[i]}`;
+          if (context.measureText(test).width <= maxWidth) {
+            current = test;
+          } else {
+            lines.push(current);
+            current = words[i];
+          }
+        }
+
+        if (current) lines.push(current);
+        return lines;
+      }
+
+      if (canvas && hitsEl && shotsEl) {
+        const ctx = canvas.getContext("2d");
+
+        // Long portrait range: bow near the bottom, target near the top
+        const bowOrigin = { x: 210, y: 555 };
+        const target = { x: 210, y: 120, radius: 26 };
+
+        let hits = 0;
+        let shots = 0;
+        let isPulling = false;
+        let pullPos = { x: bowOrigin.x, y: bowOrigin.y };
+
+        let arrow = null;
+        let banner = null;
+
+        function getCanvasPoint(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const scaleX = canvas.width / rect.width;
+          const scaleY = canvas.height / rect.height;
+          return {
+            x: (clientX - rect.left) * scaleX,
+            y: (clientY - rect.top) * scaleY
+          };
+        }
+
+        function computeAimVector() {
+          // Pull down/back from bowOrigin to aim upward toward the target
+          let dx = bowOrigin.x - pullPos.x;
+          let dy = bowOrigin.y - pullPos.y;
+          const dist = Math.hypot(dx, dy);
+          const clampedDist = Math.min(Math.max(dist, 12), 120);
+
+          if (dist < 0.001) {
+            dx = 0;
+            dy = -1;
+          } else {
+            dx /= dist;
+            dy /= dist;
+          }
+
+          const angle = Math.atan2(dy, dx);
+          const speed = 7.5 + (clampedDist / 120) * 13.5;
+
+          return {
+            angle,
+            pullDist: clampedDist,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed
+          };
+        }
+
+        function showBanner(text, color) {
+          banner = {
+            text,
+            color,
+            alpha: 1,
+            y: 235,
+            startedAt: performance.now(),
+            duration: BANNER_DURATION_MS
+          };
+        }
+
+        function startPull(clientX, clientY) {
+          if (arrow) return;
+          isPulling = true;
+          pullPos = getCanvasPoint(clientX, clientY);
+        }
+
+        function movePull(clientX, clientY) {
+          if (!isPulling) return;
+          pullPos = getCanvasPoint(clientX, clientY);
+        }
+
+        function releaseShot() {
+          if (!isPulling || arrow) return;
+          isPulling = false;
+
+          const aim = computeAimVector();
+          if (aim.pullDist < 16) return;
+
+          shots += 1;
+          shotsEl.textContent = String(shots);
+
+          arrow = {
+            x: bowOrigin.x,
+            y: bowOrigin.y,
+            vx: aim.vx,
+            vy: aim.vy,
+            angle: aim.angle,
+            gravity: 0.12
+          };
+        }
+
+        canvas.addEventListener("mousedown", (e) => startPull(e.clientX, e.clientY));
+        window.addEventListener("mousemove", (e) => movePull(e.clientX, e.clientY));
+        window.addEventListener("mouseup", releaseShot);
+
+        canvas.addEventListener("touchstart", (e) => {
+          e.preventDefault();
+          const t = e.touches[0];
+          startPull(t.clientX, t.clientY);
+        }, { passive: false });
+
+        window.addEventListener("touchmove", (e) => {
+          if (!isPulling) return;
+          const t = e.touches[0];
+          movePull(t.clientX, t.clientY);
+        }, { passive: true });
+
+        window.addEventListener("touchend", releaseShot);
+
+        function update() {
+          const now = performance.now();
+
+          // Gentle horizontal patrol across the long portrait lane
+          target.x = 210 + Math.sin(now * 0.0018) * 115;
+
+          if (arrow) {
+            arrow.vy += arrow.gravity;
+            arrow.x += arrow.vx;
+            arrow.y += arrow.vy;
+            arrow.angle = Math.atan2(arrow.vy, arrow.vx);
+
+            const distToTarget = Math.hypot(arrow.x - target.x, arrow.y - target.y);
+            if (distToTarget <= target.radius + 8) {
+              hits += 1;
+              hitsEl.textContent = String(hits);
+              showBanner(pickBullseyeLine(), "#9be0b2");
+              arrow = null;
+            } else if (
+              arrow.x > canvas.width + 45 ||
+              arrow.x < -45 ||
+              arrow.y > canvas.height + 45 ||
+              arrow.y < -45
+            ) {
+              showBanner("MISS YOU!", "#ffffff");
+              arrow = null;
+            }
+          }
+
+          if (banner) {
+            const elapsed = now - banner.startedAt;
+            const remaining = banner.duration - elapsed;
+
+            if (remaining <= 0) {
+              banner = null;
+            } else if (remaining < BANNER_FADE_MS) {
+              banner.alpha = remaining / BANNER_FADE_MS;
+            } else {
+              banner.alpha = 1;
+            }
+          }
+        }
+
+        function drawRangeGuide() {
+          ctx.save();
+          ctx.setLineDash([4, 8]);
+          ctx.beginPath();
+          ctx.moveTo(bowOrigin.x, bowOrigin.y - 30);
+          ctx.lineTo(bowOrigin.x, target.y + 35);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        function drawTarget() {
+          const rings = [
+            { r: target.radius, color: "#e5e5e5" },
+            { r: target.radius * 0.68, color: "#b93838" },
+            { r: target.radius * 0.34, color: "#ffffff" }
+          ];
+
+          rings.forEach((ring) => {
+            ctx.beginPath();
+            ctx.arc(target.x, target.y, ring.r, 0, Math.PI * 2);
+            ctx.fillStyle = ring.color;
+            ctx.fill();
+          });
+        }
+
+        function drawBowAndArrow() {
+          const aim = computeAimVector();
+          const activeAngle = arrow ? arrow.angle : isPulling ? aim.angle : -Math.PI / 2;
+          const pullbackOffset = isPulling ? Math.min(aim.pullDist * 0.32, 34) : 0;
+
+          ctx.save();
+          ctx.translate(bowOrigin.x, bowOrigin.y);
+          ctx.rotate(activeAngle);
+
+          ctx.beginPath();
+          ctx.arc(0, 0, 44, -Math.PI * 0.42, Math.PI * 0.42);
+          ctx.strokeStyle = "#8ce99a";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          const topTip = { x: Math.cos(-Math.PI * 0.42) * 44, y: Math.sin(-Math.PI * 0.42) * 44 };
+          const botTip = { x: Math.cos(Math.PI * 0.42) * 44, y: Math.sin(Math.PI * 0.42) * 44 };
+          const nockX = -pullbackOffset;
+
+          ctx.beginPath();
+          ctx.moveTo(topTip.x, topTip.y);
+          ctx.lineTo(nockX, 0);
+          ctx.lineTo(botTip.x, botTip.y);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          if (isPulling && !arrow) {
+            ctx.save();
+            ctx.setLineDash([5, 6]);
+            ctx.beginPath();
+            ctx.moveTo(nockX + 55, 0);
+            ctx.lineTo(nockX + 260, 0);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          if (!arrow) {
+            ctx.beginPath();
+            ctx.moveTo(nockX, 0);
+            ctx.lineTo(nockX + 56, 0);
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(nockX + 64, 0);
+            ctx.lineTo(nockX + 52, -5);
+            ctx.lineTo(nockX + 52, 5);
+            ctx.closePath();
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+          }
+
+          ctx.restore();
+
+          if (arrow) {
+            ctx.save();
+            ctx.translate(arrow.x, arrow.y);
+            ctx.rotate(arrow.angle);
+
+            ctx.beginPath();
+            ctx.moveTo(-42, 0);
+            ctx.lineTo(10, 0);
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(18, 0);
+            ctx.lineTo(6, -5);
+            ctx.lineTo(6, 5);
+            ctx.closePath();
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+
+            ctx.restore();
+          }
+        }
+
+        function drawBanner() {
+          if (!banner) return;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, banner.alpha);
+          ctx.font = "800 22px system-ui, -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = banner.color;
+
+          const lines = wrapBannerText(ctx, banner.text, canvas.width - 36);
+          const lineHeight = 28;
+          const totalHeight = lines.length * lineHeight;
+          const startY = banner.y - totalHeight / 2 + lineHeight * 0.7;
+
+          lines.forEach((line, index) => {
+            ctx.fillText(line, canvas.width / 2, startY + index * lineHeight);
+          });
+          ctx.restore();
+        }
+
+        function render() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawRangeGuide();
+          drawTarget();
+          drawBowAndArrow();
+          drawBanner();
+        }
+
+        function loop() {
+          update();
+          render();
+          requestAnimationFrame(loop);
+        }
+
+        requestAnimationFrame(loop);
+      }
+    </script>
+  </body>
+</html>
